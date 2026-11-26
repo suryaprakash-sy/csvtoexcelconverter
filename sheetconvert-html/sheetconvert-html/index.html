@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SheetConvert – Convert CSV to Excel (XLSX &amp; XLS) Online, Privately</title>
+    <meta
+      name="description"
+      content="Convert CSV files to Excel XLSX or XLS instantly. Upload multiple files and download in seconds. Everything runs in your browser – your files never leave your device."
+    />
+    <meta name="theme-color" content="#16a34a" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="SheetConvert – Convert CSV to Excel Instantly" />
+    <meta property="og:description" content="Fast, secure & free CSV to Excel converter. Files are processed locally in your browser." />
+    <meta property="og:image" content="og-image.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script>
+      // Apply the saved theme before first paint to avoid a light flash.
+      (function () {
+        try {
+          var pref = localStorage.getItem('sheetconvert-theme') || 'system';
+          var dark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <!-- ==========================================
+         NAVIGATION BAR
+    ========================================== -->
+    <header class="navbar">
+      <div class="container navbar__inner">
+        <a class="brand" href="#top" aria-label="SheetConvert home">
+          <span class="brand__logo" aria-hidden="true"><i data-icon="table" data-size="20"></i></span>
+          <span class="brand__name">SheetConvert</span>
+        </a>
+        <nav class="navbar__links" aria-label="Main navigation">
+          <a class="navbar__link" href="#converter">Converter</a>
+          <a class="navbar__link navbar__link--desktop" href="#privacy">Privacy</a>
+          <span class="privacy-pill" title="Files are processed locally in your browser">
+            <i data-icon="lock" data-size="14"></i>
+            <span>100% local</span>
+          </span>
+          <div class="theme-switch" role="group" aria-label="Color theme" id="theme-switch">
+            <button type="button" class="theme-switch__btn" data-theme-option="system" aria-pressed="false" aria-label="System default" title="System default"><i data-icon="monitor" data-size="15"></i></button>
+            <button type="button" class="theme-switch__btn" data-theme-option="light" aria-pressed="false" aria-label="Light mode" title="Light mode"><i data-icon="sun" data-size="15"></i></button>
+            <button type="button" class="theme-switch__btn" data-theme-option="dark" aria-pressed="false" aria-label="Night mode" title="Night mode"><i data-icon="moon" data-size="15"></i></button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <!-- ==========================================
+           HERO
+      ========================================== -->
+      <section class="hero" id="top">
+        <div class="container hero__inner">
+          <span class="badge"><i data-icon="sparkles" data-size="14"></i> Fast, Secure &amp; Free</span>
+          <h1 class="hero__title">Convert CSV to Excel Instantly.</h1>
+          <p class="hero__text">
+            Transform your CSV files into professional Excel spreadsheets. Upload multiple files and download in seconds.
+          </p>
+        </div>
+      </section>
+
+      <div class="container converter" id="converter">
+        <!-- ==========================================
+             UPLOAD SECTION
+        ========================================== -->
+        <section class="card upload" aria-labelledby="upload-heading">
+          <h2 class="card__title" id="upload-heading">1. Upload CSV files</h2>
+
+          <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Drop CSV files here or press Enter to browse">
+            <input type="file" id="file-input" accept=".csv,text/csv" multiple hidden />
+            <span class="dropzone__icon" id="dropzone-icon" aria-hidden="true"></span>
+            <p class="dropzone__title" id="dropzone-title">Drag &amp; drop CSV files here</p>
+            <p class="dropzone__hint">or <span class="btn btn--secondary btn--small" aria-hidden="true">Browse files</span></p>
+            <p class="dropzone__meta">.csv only · multiple files supported · up to 150 MB each</p>
+          </div>
+
+          <div id="upload-feedback"></div>
+        </section>
+
+        <!-- ==========================================
+             UPLOADED FILES
+        ========================================== -->
+        <section class="card" id="files-card" aria-labelledby="files-heading" hidden>
+          <div class="card__header">
+            <h2 class="card__title" id="files-heading">2. Uploaded files <span class="count-pill" id="file-count">0</span></h2>
+            <button type="button" class="btn btn--ghost btn--small" id="clear-all"><i data-icon="trash" data-size="14"></i> Clear all</button>
+          </div>
+          <p class="card__subtitle">These files will each be converted to their own Excel file.</p>
+          <ul class="file-list" id="file-list"></ul>
+        </section>
+
+        <!-- ==========================================
+             CONVERSION SETTINGS
+        ========================================== -->
+        <section class="card" id="settings-card" aria-labelledby="settings-heading" hidden>
+          <h2 class="card__title" id="settings-heading"><i data-icon="settings" data-size="18"></i> 3. Conversion settings</h2>
+
+          <fieldset class="format-selector">
+            <legend class="field__label">Output format</legend>
+            <div class="format-selector__options">
+              <label class="format-option format-option--active" id="format-option-xlsx">
+                <input type="radio" name="output-format" value="xlsx" checked />
+                <span class="format-option__text">
+                  <span class="format-option__title">.xlsx</span>
+                  <span class="format-option__desc">Modern Excel format. Up to 1,048,576 rows and 16,384 columns. Supports header styling and filters.</span>
+                </span>
+              </label>
+              <label class="format-option" id="format-option-xls">
+                <input type="radio" name="output-format" value="xls" />
+                <span class="format-option__text">
+                  <span class="format-option__title">.xls</span>
+                  <span class="format-option__desc">Legacy Excel 97–2003 (BIFF8). Up to 65,536 rows and 256 columns. No header styling.</span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div id="limit-alert"></div>
+
+          <div class="field" id="zip-name-field" hidden>
+            <label class="field__label" for="output-filename">ZIP file name</label>
+            <div class="input-suffix">
+              <input id="output-filename" type="text" class="input" maxlength="120" placeholder="converted" autocomplete="off" />
+              <span class="input-suffix__text">.zip</span>
+            </div>
+            <p class="field__hint" id="zip-name-hint"></p>
+          </div>
+
+          <div class="field">
+            <span class="field__label">Worksheet names</span>
+            <ul class="sheet-list" id="sheet-list"></ul>
+            <p class="field__hint">Max 31 characters, and no \ / ? * [ ] : characters.</p>
+          </div>
+
+          <div class="toggle-group">
+            <label class="toggle">
+              <input type="checkbox" id="first-row-header" checked />
+              <span class="toggle__text">
+                <span class="toggle__title">First row as column headers</span>
+                <span class="toggle__desc" id="header-desc"></span>
+              </span>
+            </label>
+            <label class="toggle">
+              <input type="checkbox" id="auto-width" checked />
+              <span class="toggle__text">
+                <span class="toggle__title">Auto-adjust column widths</span>
+                <span class="toggle__desc">Sizes columns to fit their content (capped at a readable maximum).</span>
+              </span>
+            </label>
+          </div>
+
+          <div class="alert alert--info">
+            <i data-icon="info" data-size="18"></i>
+            <div class="alert__body">
+              <strong>Good to know</strong>
+              <ul class="alert__list">
+                <li>Each CSV becomes its own Excel file, named after the CSV. The worksheet name is the tab name inside that file.</li>
+                <li>Plain numbers (e.g. 42, 3.14) become numeric cells; values like 007 or long IDs stay as text.</li>
+                <li>XLS cannot hold more than 65,536 rows or 256 columns, and does not keep header styling. Use XLSX for large data.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             CONVERT AND DOWNLOAD
+        ========================================== -->
+        <section class="convert" aria-label="Convert and download">
+          <div class="convert__actions">
+            <button type="button" class="btn btn--primary btn--large" id="convert-btn" disabled>
+              <span id="convert-icon"></span>
+              <span id="convert-label">Convert &amp; Download</span>
+            </button>
+            <button type="button" class="btn btn--outline btn--large" id="zip-btn" hidden disabled>
+              <i data-icon="package" data-size="20"></i>
+              <span>Convert &amp; Download as ZIP</span>
+            </button>
+          </div>
+          <p class="convert__reason" id="convert-reason"></p>
+        </section>
+      </div>
+
+      <!-- ==========================================
+           PRIVACY
+      ========================================== -->
+      <section class="privacy" id="privacy" aria-labelledby="privacy-heading">
+        <div class="container">
+          <h2 class="privacy__title" id="privacy-heading">Your files stay on your device.</h2>
+          <p class="privacy__text">SheetConvert does all of its work in your browser, so your data stays private.</p>
+          <ul class="privacy__grid">
+            <li class="privacy__item">
+              <span class="privacy__icon" aria-hidden="true"><i data-icon="shield" data-size="20"></i></span>
+              <h3>Processed locally</h3>
+              <p>Files are parsed and converted entirely inside your browser.</p>
+            </li>
+            <li class="privacy__item">
+              <span class="privacy__icon" aria-hidden="true"><i data-icon="noserver" data-size="20"></i></span>
+              <h3>No uploads</h3>
+              <p>Your files are never sent to an external server.</p>
+            </li>
+            <li class="privacy__item">
+              <span class="privacy__icon" aria-hidden="true"><i data-icon="nouser" data-size="20"></i></span>
+              <h3>No account needed</h3>
+              <p>Use it right away – no sign-up, no tracking.</p>
+            </li>
+            <li class="privacy__item">
+              <span class="privacy__icon" aria-hidden="true"><i data-icon="database" data-size="20"></i></span>
+              <h3>No database</h3>
+              <p>Nothing is stored. Close the tab and your data is gone.</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==========================================
+         FOOTER
+    ========================================== -->
+    <footer class="footer">
+      <div class="container footer__inner">
+        <div class="footer__brand">
+          <span class="brand">
+            <span class="brand__logo" aria-hidden="true"><i data-icon="table" data-size="18"></i></span>
+            <span class="brand__name">SheetConvert</span>
+          </span>
+          <p>A simple, private CSV to Excel converter that runs entirely in your browser.</p>
+        </div>
+        <div class="footer__legal">
+          <p>Privacy: your files are processed locally and never uploaded.</p>
+          <p>© <span id="year"></span> SheetConvert. All rights reserved.</p>
+        </div>
+      </div>
+    </footer>
+
+    <div class="toast-container" id="toast-container" aria-live="polite"></div>
+    <noscript>SheetConvert needs JavaScript enabled to convert files in your browser.</noscript>
+
+    <!-- Libraries are bundled locally in /vendor, so the app works offline and nothing is loaded from a CDN. -->
+    <script src="vendor/papaparse.min.js"></script>
+    <script src="vendor/xlsx.bundle.js"></script>
+    <script src="vendor/fflate.js"></script>
+    <script src="js/icons.js"></script>
+    <script src="js/helpers.js"></script>
+    <script src="js/fileValidator.js"></script>
+    <script src="js/csvParser.js"></script>
+    <script src="js/excelConverter.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
